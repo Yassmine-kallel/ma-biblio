@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../models/service.dart';
 import '../../services/service_service.dart';
+import 'coupons_page.dart';
 
 class DashboardPro extends StatelessWidget {
   const DashboardPro({super.key});
@@ -51,6 +52,13 @@ class DashboardPro extends StatelessWidget {
                 );
               }
 
+              if (bookingSnapshot.connectionState ==
+                  ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
               final bookings = bookingSnapshot.data?.docs ?? [];
 
               int countStatus(String status) {
@@ -64,8 +72,9 @@ class DashboardPro extends StatelessWidget {
               final pendingCount = countStatus('pending');
               final confirmedCount = countStatus('confirmed');
               final rejectedCount = countStatus('rejected');
+              final completedCount = countStatus('completed');
 
-              return Padding(
+              return SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,8 +87,42 @@ class DashboardPro extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 15),
 
+                    // Manage Promotions
+                    Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          backgroundColor: Colors.deepPurple,
+                          child: Icon(
+                            Icons.local_offer,
+                            color: Colors.white,
+                          ),
+                        ),
+                        title: const Text(
+                          'Manage Promotions',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Create and manage promo codes',
+                        ),
+                        trailing: const Icon(Icons.arrow_forward_ios),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const CouponsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // Statistics
                     Row(
                       children: [
                         Expanded(
@@ -137,7 +180,7 @@ class DashboardPro extends StatelessWidget {
                         Expanded(
                           child: _buildCard(
                             'Completed',
-                            countStatus('completed').toString(),
+                            completedCount.toString(),
                             Icons.task_alt,
                           ),
                         ),
@@ -156,183 +199,184 @@ class DashboardPro extends StatelessWidget {
 
                     const SizedBox(height: 10),
 
-                    Expanded(
-                      child: services.isEmpty
-                          ? const Center(
-                              child: Text('No services added yet'),
-                            )
-                          : ListView.builder(
-                              itemCount: services.length,
-                              itemBuilder: (context, index) {
-                                final service = services[index];
+                    // Services list
+                    if (services.isEmpty)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Text('No services added yet'),
+                        ),
+                      )
+                    else
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: services.length,
+                        itemBuilder: (context, index) {
+                          final service = services[index];
 
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            const Icon(
-                                              Icons.work,
-                                              color: Colors.deepPurple,
-                                            ),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Text(
-                                                service.name,
-                                                style: const TextStyle(
-                                                  fontSize: 17,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-
-                                        const SizedBox(height: 8),
-
-                                        Text(service.description),
-
-                                        const SizedBox(height: 5),
-
-                                        Text(
-                                          '${service.price} DT',
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.work,
+                                        color: Colors.deepPurple,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          service.name,
                                           style: const TextStyle(
+                                            fontSize: 17,
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.deepPurple,
                                           ),
                                         ),
+                                      ),
+                                    ],
+                                  ),
 
-                                        const Divider(),
+                                  const SizedBox(height: 8),
 
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            OutlinedButton.icon(
-                                              onPressed: () {
-                                                _editService(
-                                                  context,
-                                                  service,
-                                                  serviceService,
-                                                );
-                                              },
-                                              icon: const Icon(
-                                                Icons.edit,
-                                                color: Colors.blue,
-                                              ),
-                                              label: const Text(
-                                                'Edit',
-                                                style: TextStyle(
-                                                  color: Colors.blue,
-                                                ),
-                                              ),
-                                            ),
+                                  Text(service.description),
 
-                                            const SizedBox(width: 10),
+                                  const SizedBox(height: 5),
 
-                                            OutlinedButton.icon(
-                                              onPressed: () async {
-                                                final confirm =
-                                                    await showDialog<bool>(
-                                                  context: context,
-                                                  builder: (dialogContext) {
-                                                    return AlertDialog(
-                                                      title: const Text(
-                                                        'Delete Service',
-                                                      ),
-                                                      content: const Text(
-                                                        'Are you sure you want to delete this service?',
-                                                      ),
-                                                      actions: [
-                                                        TextButton(
-                                                          onPressed: () {
-                                                            Navigator.pop(
-                                                              dialogContext,
-                                                              false,
-                                                            );
-                                                          },
-                                                          child: const Text(
-                                                            'Cancel',
-                                                          ),
-                                                        ),
-                                                        TextButton(
-                                                          onPressed: () {
-                                                            Navigator.pop(
-                                                              dialogContext,
-                                                              true,
-                                                            );
-                                                          },
-                                                          child: const Text(
-                                                            'Delete',
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    );
-                                                  },
-                                                );
-
-                                                if (confirm == true) {
-                                                  try {
-                                                    await serviceService
-                                                        .deleteService(
-                                                      service.id,
-                                                    );
-
-                                                    if (!context.mounted) {
-                                                      return;
-                                                    }
-
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text(
-                                                          'Service deleted successfully',
-                                                        ),
-                                                      ),
-                                                    );
-                                                  } catch (e) {
-                                                    if (!context.mounted) {
-                                                      return;
-                                                    }
-
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          'Error: $e',
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }
-                                                }
-                                              },
-                                              icon: const Icon(
-                                                Icons.delete,
-                                                color: Colors.red,
-                                              ),
-                                              label: const Text(
-                                                'Delete',
-                                                style: TextStyle(
-                                                  color: Colors.red,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                  Text(
+                                    '${service.price} DT',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.deepPurple,
                                     ),
                                   ),
-                                );
-                              },
+
+                                  const Divider(),
+
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.end,
+                                    children: [
+                                      OutlinedButton.icon(
+                                        onPressed: () {
+                                          _editService(
+                                            context,
+                                            service,
+                                            serviceService,
+                                          );
+                                        },
+                                        icon: const Icon(
+                                          Icons.edit,
+                                          color: Colors.blue,
+                                        ),
+                                        label: const Text(
+                                          'Edit',
+                                          style: TextStyle(
+                                            color: Colors.blue,
+                                          ),
+                                        ),
+                                      ),
+
+                                      const SizedBox(width: 10),
+
+                                      OutlinedButton.icon(
+                                        onPressed: () async {
+                                          final confirm =
+                                              await showDialog<bool>(
+                                            context: context,
+                                            builder: (dialogContext) {
+                                              return AlertDialog(
+                                                title: const Text(
+                                                  'Delete Service',
+                                                ),
+                                                content: const Text(
+                                                  'Are you sure you want to delete this service?',
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.pop(
+                                                        dialogContext,
+                                                        false,
+                                                      );
+                                                    },
+                                                    child: const Text(
+                                                      'Cancel',
+                                                    ),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.pop(
+                                                        dialogContext,
+                                                        true,
+                                                      );
+                                                    },
+                                                    child: const Text(
+                                                      'Delete',
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          );
+
+                                          if (confirm == true) {
+                                            try {
+                                              await serviceService
+                                                  .deleteService(
+                                                service.id,
+                                              );
+
+                                              if (!context.mounted) {
+                                                return;
+                                              }
+
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Service deleted successfully',
+                                                  ),
+                                                ),
+                                              );
+                                            } catch (e) {
+                                              if (!context.mounted) {
+                                                return;
+                                              }
+
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Error: $e'),
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        },
+                                        icon: const Icon(
+                                          Icons.delete,
+                                          color: Colors.red,
+                                        ),
+                                        label: const Text(
+                                          'Delete',
+                                          style: TextStyle(
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                    ),
+                          );
+                        },
+                      ),
                   ],
                 ),
               );
@@ -406,7 +450,8 @@ class DashboardPro extends StatelessWidget {
 
                       TextFormField(
                         controller: priceController,
-                        keyboardType: const TextInputType.numberWithOptions(
+                        keyboardType:
+                            const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: const InputDecoration(
@@ -484,7 +529,8 @@ class DashboardPro extends StatelessWidget {
                               isSaving = false;
                             });
 
-                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            ScaffoldMessenger.of(dialogContext)
+                                .showSnackBar(
                               SnackBar(
                                 content: Text('Error: $e'),
                               ),

@@ -4,7 +4,12 @@ import '../../services/auth_service.dart';
 import 'login_page.dart';
 
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  final String role;
+
+  const RegisterPage({
+    super.key,
+    this.role = 'client',
+  });
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -18,6 +23,13 @@ class _RegisterPageState extends State<RegisterPage> {
   final authService = AuthService();
 
   bool isLoading = false;
+  late String selectedRole;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedRole = widget.role;
+  }
 
   Future<void> register() async {
     if (nameController.text.trim().isEmpty ||
@@ -49,6 +61,7 @@ class _RegisterPageState extends State<RegisterPage> {
         name: nameController.text.trim(),
         email: emailController.text.trim(),
         password: passwordController.text,
+        role: selectedRole,
       );
 
       if (!mounted) return;
@@ -92,7 +105,6 @@ class _RegisterPageState extends State<RegisterPage> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const SizedBox(height: 40),
 
@@ -148,6 +160,48 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
 
             const SizedBox(height: 25),
+
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Choose Account Type',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            RadioGroup<String>(
+              groupValue: selectedRole,
+              onChanged: (value) {
+                if (value == null) return;
+
+                setState(() {
+                  selectedRole = value;
+                });
+              },
+              child: Column(
+                children: const [
+                  RadioListTile<String>(
+                    title: Text('Client'),
+                    subtitle: Text('I want to book services'),
+                    value: 'client',
+                    activeColor: Colors.deepPurple,
+                  ),
+                  RadioListTile<String>(
+                    title: Text('Professional'),
+                    subtitle: Text('I want to offer my services'),
+                    value: 'professional',
+                    activeColor: Colors.deepPurple,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
 
             SizedBox(
               width: double.infinity,

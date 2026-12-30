@@ -6,6 +6,7 @@ class Service {
   final double price;
   final String imageUrl;
   final String professionalId;
+  final String category;
 
   Service({
     required this.id,
@@ -14,6 +15,7 @@ class Service {
     required this.price,
     required this.imageUrl,
     required this.professionalId,
+    this.category = 'Autre',
   });
 
   Map<String, dynamic> toMap() {
@@ -24,6 +26,7 @@ class Service {
       'price': price,
       'imageUrl': imageUrl,
       'professionalId': professionalId,
+      'category': category,
     };
   }
 
@@ -35,6 +38,16 @@ class Service {
       price: (map['price'] ?? 0).toDouble(),
       imageUrl: map['imageUrl'] ?? '',
       professionalId: map['professionalId'] ?? '',
+      category: map['category'] ?? 'Autre',
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is Service && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }
